@@ -267,10 +267,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Cash On Delivery Assurance */}
+              {/* Payment Options Assurance */}
               <div className="bg-[#F9F8F4] p-2.5 rounded border border-[#E8E5DE] flex items-center gap-2 text-[11px] text-[#555]">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Cash on Delivery (COD) · Pay cash upon doorstep delivery</span>
+                <span>Direct Online Payment &amp; Cash on Delivery (COD)</span>
               </div>
 
               {/* Action Buttons */}

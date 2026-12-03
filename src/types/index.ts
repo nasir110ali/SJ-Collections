@@ -80,6 +80,20 @@ export interface OrderItem {
   subtotal: number;
 }
 
+export type PaymentMethodType =
+  | 'Cash on Delivery (COD)'
+  | 'Direct Online Payment (Card)'
+  | 'Direct Online Payment (Bank Transfer)'
+  | 'Direct Online Payment (Easypaisa / JazzCash)';
+
+export interface PaymentDetails {
+  channel: 'cod' | 'card' | 'bank_transfer' | 'mobile_wallet';
+  providerLabel: string;
+  referenceId?: string;
+  paymentStatus: 'Pending COD' | 'Paid Online' | 'Pending Verification';
+  maskedAccount?: string;
+}
+
 export interface Order {
   id: string; // e.g. SJC-2026-8942
   createdAt: string;
@@ -98,8 +112,17 @@ export interface Order {
   shippingFee: number;
   discount: number;
   total: number;
-  paymentMethod: 'Cash on Delivery (COD)';
-  status: 'pending_whatsapp_confirmation' | 'Pending Confirmation' | 'Confirmed' | 'Dispatched' | 'Delivered' | 'Cancelled';
+  paymentMethod: PaymentMethodType;
+  paymentDetails?: PaymentDetails;
+  status:
+    | 'pending_whatsapp_confirmation'
+    | 'Pending Confirmation'
+    | 'Pending Payment Verification'
+    | 'Paid'
+    | 'Confirmed'
+    | 'Dispatched'
+    | 'Delivered'
+    | 'Cancelled';
   trackingNumber?: string;
 }
 

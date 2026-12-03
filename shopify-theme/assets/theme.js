@@ -267,13 +267,79 @@
     });
   }
 
-  // --- Dedicated Cash on Delivery (COD) WhatsApp Order Placement ---
+  // --- Dual Payment Checkout: Direct Online Payment & Cash on Delivery (COD) ---
   function initCodWhatsAppCheckout() {
     const codForm = document.getElementById('CodCheckoutForm');
     if (!codForm) return;
 
     const errorEl = codForm.querySelector('[data-cod-error]');
     const submitBtn = codForm.querySelector('[data-cod-submit]');
+    const submitLabelEl = codForm.querySelector('[data-submit-label]');
+    const submitHelperEl = codForm.querySelector('[data-submit-helper]');
+    const modeRadios = codForm.querySelectorAll('[data-payment-mode-radio]');
+    const onlinePanel = codForm.querySelector('[data-online-payment-panel]');
+    const channelInput = codForm.querySelector('[data-online-channel-input]');
+    const channelBtns = codForm.querySelectorAll('[data-channel-btn]');
+    const channelPanels = codForm.querySelectorAll('[data-channel-panel]');
+    const paymentCards = codForm.querySelectorAll('[data-payment-card]');
+
+    let currentMode = 'online';
+    let currentChannel = 'card';
+
+    function updateSubmitCopy() {
+      if (currentMode === 'online') {
+        if (currentChannel === 'card') {
+          if (submitLabelEl) submitLabelEl.textContent = 'PROCEED TO ONLINE PAYMENT';
+          if (submitHelperEl) {
+            submitHelperEl.textContent =
+              'You will be directed to encrypted Shopify Checkout to settle your order online via Visa, Mastercard, or online gateway.';
+          }
+        } else {
+          if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT ONLINE TRANSFER & CONFIRM';
+          if (submitHelperEl) {
+            submitHelperEl.textContent =
+              'Your Transaction Reference ID (TID) will be attached to your order and sent to our WhatsApp concierge (+92 333 3368420) for priority verification.';
+          }
+        }
+      } else {
+        if (submitLabelEl) submitLabelEl.textContent = 'CONFIRM ORDER VIA WHATSAPP (COD)';
+        if (submitHelperEl) {
+          submitHelperEl.textContent =
+            'Clicking will prepare your Cash on Delivery parcel and open the official SJ Collections WhatsApp concierge (+92 333 3368420). Please press Send in WhatsApp to finalize your dispatch.';
+        }
+      }
+    }
+
+    modeRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        currentMode = radio.value;
+        paymentCards.forEach((card) => {
+          card.classList.toggle('is-selected', card.getAttribute('data-payment-card') === currentMode);
+        });
+        if (onlinePanel) {
+          onlinePanel.style.display = currentMode === 'online' ? 'block' : 'none';
+        }
+        if (errorEl) errorEl.style.display = 'none';
+        updateSubmitCopy();
+      });
+    });
+
+    channelBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentChannel = btn.getAttribute('data-channel-btn') || 'card';
+        if (channelInput) channelInput.value = currentChannel;
+        channelBtns.forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-channel-btn') === currentChannel);
+        });
+        channelPanels.forEach((p) => {
+          p.style.display = p.getAttribute('data-channel-panel') === currentChannel ? 'block' : 'none';
+        });
+        if (errorEl) errorEl.style.display = 'none';
+        updateSubmitCopy();
+      });
+    });
+
+    updateSubmitCopy();
 
     codForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -332,10 +398,48 @@
         return;
       }
 
-      // Fetch Cart contents
+      // Online payment validation for bank transfer / mobile wallet
+      let bankSender = '';
+      let bankTid = '';
+      let walletProvider = 'JazzCash';
+      let walletPhone = '';
+      let walletTid = '';
+
+      if (currentMode === 'online') {
+        if (currentChannel === 'bank_transfer') {
+          bankSender = (codForm.querySelector('[name="bank_sender"]')?.value || '').trim();
+          bankTid = (codForm.querySelector('[name="bank_tid"]')?.value || '').trim();
+          if (!bankSender) {
+            showError('Please enter your Bank Name or Sender Account Title.');
+            return;
+          }
+          if (!bankTid || bankTid.length < 4) {
+            showError('Please enter your Bank Transfer / Raast Transaction Reference ID (TID).');
+            return;
+          }
+        } else if (currentChannel === 'mobile_wallet') {
+          walletProvider = (codForm.querySelector('[name="wallet_provider"]')?.value || 'JazzCash').trim();
+          walletPhone = (codForm.querySelector('[name="wallet_phone"]')?.value || '').trim();
+          walletTid = (codForm.querySelector('[name="wallet_tid"]')?.value || '').trim();
+          if (!walletPhone || !validatePakistanPhone(walletPhone)) {
+            showError(`Please enter a valid ${walletProvider} mobile wallet number.`);
+            return;
+          }
+          if (!walletTid || walletTid.length < 4) {
+            showError(`Please enter your ${walletProvider} Transaction ID (TID).`);
+            return;
+          }
+        }
+      }
+
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'GENERATING WHATSAPP ORDER...';
+        if (submitLabelEl) {
+          submitLabelEl.textContent =
+            currentMode === 'online' && currentChannel === 'card'
+              ? 'REDIRECTING TO ONLINE CHECKOUT...'
+              : 'GENERATING ORDER...';
+        }
       }
 
       try {
@@ -344,19 +448,38 @@
 
         if (!cart.items || cart.items.length === 0) {
           showError('Your shopping bag is empty.');
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerText = 'CONFIRM ORDER VIA WHATSAPP';
-          }
+          if (submitBtn) submitBtn.disabled = false;
+          updateSubmitCopy();
           return;
         }
 
+        // Case 1: Card / Shopify Online Payment Gateway -> update cart note & redirect to /checkout
+        if (currentMode === 'online' && currentChannel === 'card') {
+          const customerMetaNote = `Customer: ${shippingName} | Phone: ${shippingPhone} | Email: ${email} | City: ${shippingCity}${province ? ', ' + province : ''} | Address: ${shippingAddress}${notes ? ' | Notes: ' + notes : ''}`;
+          await fetch('/cart/update.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              note: customerMetaNote,
+              attributes: {
+                'Payment Mode': 'Direct Online Payment',
+                'Recipient Name': shippingName,
+                'Recipient Phone': shippingPhone,
+                'Delivery City': shippingCity,
+                'Province': province
+              }
+            })
+          });
+          window.location.href = '/checkout';
+          return;
+        }
+
+        // Case 2: Online Bank Transfer / Mobile Wallet OR Cash on Delivery (COD)
         const storeWhatsApp = codForm.getAttribute('data-whatsapp-number') || '923333368420';
         const shippingFee = parseInt(codForm.getAttribute('data-shipping-fee') || '0', 10);
         const subtotal = Math.round(cart.total_price / 100);
         const totalPayable = subtotal + shippingFee;
 
-        // Formatted order items
         const itemsList = cart.items
           .map((item) => {
             const variantInfo = item.variant_title ? ` [${item.variant_title}]` : '';
@@ -367,7 +490,18 @@
 
         const orderRef = 'SJC-' + Math.floor(100000 + Math.random() * 900000);
 
-        const waMessage = `Hello SJ Collections! I would like to confirm my Cash on Delivery order.
+        let paymentSectionText = 'Payment Method: Cash on Delivery (COD)';
+        let headerGreeting = 'Hello SJ Collections! I would like to confirm my Cash on Delivery order.';
+
+        if (currentMode === 'online' && currentChannel === 'bank_transfer') {
+          headerGreeting = 'Hello SJ Collections! I have completed an Online Bank Transfer (IBFT / Raast) for my order.';
+          paymentSectionText = `Payment Method: Direct Online Payment (Bank Transfer)\nSender Account: ${bankSender}\nTransaction Ref (TID): ${bankTid}`;
+        } else if (currentMode === 'online' && currentChannel === 'mobile_wallet') {
+          headerGreeting = `Hello SJ Collections! I have completed a ${walletProvider} mobile wallet payment for my order.`;
+          paymentSectionText = `Payment Method: Direct Online Payment (${walletProvider})\nWallet Number: ${walletPhone}\nTransaction ID (TID): ${walletTid}`;
+        }
+
+        const waMessage = `${headerGreeting}
 
 Order Reference: ${orderRef}
 
@@ -376,7 +510,7 @@ ${itemsList}
 
 Subtotal: PKR ${subtotal}
 Shipping Fee: ${shippingFee === 0 ? 'Complimentary' : 'PKR ' + shippingFee}
-Total Payable (COD): PKR ${totalPayable}
+Total Amount: PKR ${totalPayable}
 
 Customer Details:
 Name: ${shippingName}
@@ -386,31 +520,28 @@ Delivery Address: ${shippingAddress}
 City: ${shippingCity}${province ? ', ' + province : ''}${postalCode ? ' (' + postalCode + ')' : ''}
 ${notes ? '\nOrder Notes: ' + notes : ''}
 
-Payment Method: Cash on Delivery (COD)
+${paymentSectionText}
 Please confirm my order. Thank you!`;
 
         const waUrl = `https://wa.me/${storeWhatsApp}?text=${encodeURIComponent(waMessage)}`;
 
-        // Open WhatsApp
         window.open(waUrl, '_blank', 'noopener,noreferrer');
 
-        // Optional: clear cart after generating
         setTimeout(() => {
-          fetch('/cart/clear.js', { method: 'POST' }).then(() => {
-            window.location.href = '/pages/order-confirmation?ref=' + orderRef;
-          }).catch(() => {
-            window.location.reload();
-          });
+          fetch('/cart/clear.js', { method: 'POST' })
+            .then(() => {
+              window.location.href = '/pages/order-confirmation?ref=' + orderRef;
+            })
+            .catch(() => {
+              window.location.reload();
+            });
         }, 800);
-
       } catch (err) {
         showError('Could not process order details. Please retry or message our concierge directly.');
         console.error(err);
       } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'CONFIRM ORDER VIA WHATSAPP';
-        }
+        if (submitBtn) submitBtn.disabled = false;
+        updateSubmitCopy();
       }
     });
 
@@ -418,8 +549,6 @@ Please confirm my order. Thank you!`;
       if (errorEl) {
         errorEl.innerText = msg;
         errorEl.style.display = 'block';
-      } else {
-        alert(msg);
       }
     }
   }

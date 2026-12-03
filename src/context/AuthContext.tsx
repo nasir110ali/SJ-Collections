@@ -220,7 +220,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const cancelOrder = (orderId: string): boolean => {
     const target = orders.find((o) => o.id === orderId);
-    if (!target || (target.status !== 'Confirmed' && target.status !== 'pending_whatsapp_confirmation')) {
+    const cancellableStatuses = [
+      'Confirmed',
+      'pending_whatsapp_confirmation',
+      'Pending Confirmation',
+      'Pending Payment Verification',
+      'Paid'
+    ];
+    if (!target || !cancellableStatuses.includes(target.status)) {
       return false;
     }
 

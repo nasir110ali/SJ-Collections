@@ -11,6 +11,10 @@
     "whatsapp_label": "+92 333 3368420",
     "whatsapp_order_prefix": "Hello SJ Collections! I would like to place a Cash on Delivery order.",
     "enable_floating_whatsapp": true,
+    "bank_name": "Meezan Bank Limited",
+    "bank_account_title": "SJ COLLECTIONS",
+    "bank_iban": "PK42MEZN0002840109482711",
+    "wallet_number": "0333-3368420",
     "shipping_fee": 0,
     "cod_delivery_time": "2 to 4 business days nationwide via tracked courier service",
     "social_instagram": "https://instagram.com/sjcollections"

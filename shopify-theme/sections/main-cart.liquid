@@ -13,7 +13,7 @@
         Your Shopping Bag
       </h1>
       <p style="font-size: 0.8125rem; color: var(--color-warm-grey); margin-top: 0.25rem;">
-        Cash on Delivery (COD) · Order Confirmation via WhatsApp
+        Direct Online Payment (Card, IBFT, Wallet) &amp; Cash on Delivery (COD)
       </p>
     </div>
 
@@ -83,7 +83,7 @@
             </span>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: 0.75rem; border-top: 1px solid var(--color-border-ivory); color: var(--color-soft-black);">
-            <span>Estimated Total (COD)</span>
+            <span>Estimated Total</span>
             <span>
               {%- assign shipping_in_cents = settings.shipping_fee | times: 100 -%}
               {{ cart.total_price | plus: shipping_in_cents | money }}

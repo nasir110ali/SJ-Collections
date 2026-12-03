@@ -89,7 +89,14 @@ export const AccountPage: React.FC<AccountPageProps> = ({
 
   const handleCancelOrder = (orderId: string) => {
     const order = orders.find((o) => o.id === orderId);
-    if (!order || order.status !== 'Confirmed') return;
+    const cancellable = [
+      'Confirmed',
+      'pending_whatsapp_confirmation',
+      'Pending Confirmation',
+      'Pending Payment Verification',
+      'Paid'
+    ];
+    if (!order || !cancellable.includes(order.status)) return;
 
     const cancelled = cancelOrder(orderId);
     if (cancelled) {
@@ -258,16 +265,16 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                           </span>
                           <span
                             className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border ${
-                              order.status === 'Confirmed'
+                              order.status === 'Confirmed' || order.status === 'pending_whatsapp_confirmation'
                                 ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                : order.status === 'Dispatched'
+                                : order.status === 'Dispatched' || order.status === 'Pending Payment Verification'
                                 ? 'bg-blue-50 text-blue-800 border-blue-200'
-                                : order.status === 'Delivered'
+                                : order.status === 'Delivered' || order.status === 'Paid'
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                 : 'bg-red-50 text-red-800 border-red-200'
                             }`}
                           >
-                            {order.status}
+                            {order.status === 'pending_whatsapp_confirmation' ? 'Pending Confirmation' : order.status}
                           </span>
                         </div>
                         <p className="text-xs text-[#8A8882] mt-0.5">
@@ -357,7 +364,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                         </a>
                       </div>
 
-                      {order.status === 'Confirmed' && (
+                      {['Confirmed', 'pending_whatsapp_confirmation', 'Pending Confirmation', 'Pending Payment Verification', 'Paid'].includes(order.status) && (
                         <button
                           type="button"
                           onClick={() => handleCancelOrder(order.id)}

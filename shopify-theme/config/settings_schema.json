@@ -91,8 +91,36 @@
     ]
   },
   {
-    "name": "WhatsApp & COD Ordering",
+    "name": "Online Payment & COD Ordering",
     "settings": [
+      {
+        "type": "header",
+        "content": "Direct Online Payment (Bank & Wallet)"
+      },
+      {
+        "type": "text",
+        "id": "bank_name",
+        "label": "Bank Name",
+        "default": "Meezan Bank Limited"
+      },
+      {
+        "type": "text",
+        "id": "bank_account_title",
+        "label": "Bank Account Title",
+        "default": "SJ COLLECTIONS"
+      },
+      {
+        "type": "text",
+        "id": "bank_iban",
+        "label": "Bank IBAN (IBFT / Raast)",
+        "default": "PK42MEZN0002840109482711"
+      },
+      {
+        "type": "text",
+        "id": "wallet_number",
+        "label": "JazzCash / Easypaisa Merchant Number",
+        "default": "0333-3368420"
+      },
       {
         "type": "header",
         "content": "Official WhatsApp Concierge"
@@ -124,7 +152,7 @@
       },
       {
         "type": "header",
-        "content": "Shipping & Cash on Delivery Fees (PKR)"
+        "content": "Shipping & Delivery Fees (PKR)"
       },
       {
         "type": "number",

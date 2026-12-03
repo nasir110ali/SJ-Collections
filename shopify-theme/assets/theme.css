@@ -622,6 +622,45 @@ button, input, select, textarea {
   border-color: var(--color-soft-black);
 }
 
+/* Checkout Payment Method Selector */
+.payment-option-card {
+  border: 1.5px solid var(--color-border-ivory);
+  background-color: var(--color-surface);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.payment-option-card.is-selected {
+  border: 2px solid var(--color-soft-black);
+  background-color: var(--color-tag-bg);
+}
+.payment-channel-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+@media (min-width: 640px) {
+  .payment-channel-tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.payment-channel-tab {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border-ivory);
+  background-color: #F4F2EC;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.payment-channel-tab.is-active {
+  border-color: var(--color-soft-black);
+  background-color: var(--color-surface);
+}
+.payment-details-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-ivory);
+  padding: 1.15rem;
+}
+
 /* Floating WhatsApp Concierge */
 .floating-whatsapp {
   position: fixed;

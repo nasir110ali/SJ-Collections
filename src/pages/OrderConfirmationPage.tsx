@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { Package, Printer, MessageCircle, ArrowRight, Truck, MapPin, Copy, Check, Clock, AlertTriangle } from 'lucide-react';
+import {
+  Printer,
+  MessageCircle,
+  Truck,
+  MapPin,
+  Copy,
+  Check,
+  Clock,
+  CheckCircle2,
+  CreditCard
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface OrderConfirmationPageProps {
@@ -41,6 +51,11 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
     );
   }
 
+  const isCOD = order.paymentMethod === 'Cash on Delivery (COD)';
+  const isPaidOnline = order.status === 'Paid';
+  const isPendingVerification = order.status === 'Pending Payment Verification';
+  const isPendingWhatsApp = order.status === 'pending_whatsapp_confirmation';
+
   // Generate dynamic WhatsApp message from order details
   const itemsFormatted = order.items
     .map((i) => {
@@ -49,7 +64,14 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
     })
     .join('\n');
 
-  const waOrderMessage = `Hello SJ Collections! I would like to confirm my Cash on Delivery order.
+  const paymentSummaryLine = isCOD
+    ? `Payment Method: Cash on Delivery (COD)\nTotal Payable: PKR ${order.total}`
+    : `Payment Method: ${order.paymentMethod}${
+        order.paymentDetails?.referenceId ? `\nTransaction Reference: ${order.paymentDetails.referenceId}` : ''
+      }\nAmount: PKR ${order.total}`;
+
+  const waOrderMessage = isCOD
+    ? `Hello SJ Collections! I would like to confirm my Cash on Delivery order.
 
 Order Number: ${order.id}
 
@@ -64,7 +86,20 @@ Customer Name: ${order.customerName}
 Phone: ${order.customerPhone}
 Delivery City: ${order.shippingAddress.city}
 
-Please confirm my order. Thank you!`;
+Please confirm my order. Thank you!`
+    : `Hello SJ Collections! Here are my online payment details for my order.
+
+Order Number: ${order.id}
+${paymentSummaryLine}
+
+Items:
+${itemsFormatted}
+
+Customer Name: ${order.customerName}
+Phone: ${order.customerPhone}
+Delivery City: ${order.shippingAddress.city}
+
+Thank you!`;
 
   const waOrderUrl = `https://wa.me/923333368420?text=${encodeURIComponent(waOrderMessage)}`;
 
@@ -74,7 +109,19 @@ Please confirm my order. Thank you!`;
     setTimeout(() => setCopied(false), 3000);
   };
 
-  const isPendingWhatsApp = order.status === 'pending_whatsapp_confirmation';
+  const statusBadgeClass = isPendingWhatsApp
+    ? 'text-amber-900 bg-amber-50 border-amber-300'
+    : isPendingVerification
+    ? 'text-blue-900 bg-blue-50 border-blue-200'
+    : 'text-emerald-800 bg-emerald-50 border-emerald-200';
+
+  const statusLabel = isPendingWhatsApp
+    ? 'Pending WhatsApp Confirmation'
+    : isPaidOnline
+    ? 'Paid Online · Confirmed'
+    : isPendingVerification
+    ? 'Pending Payment Verification'
+    : `Status: ${order.status}`;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
@@ -85,19 +132,13 @@ Please confirm my order. Thank you!`;
           <div>
             <img src="/sj-logo.svg" alt="SJ Collections" className="h-10 w-auto mx-auto sm:mx-0 object-contain" />
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#8A8882] mt-2">
-              Official Purchase Receipt & COD Bill
+              {isCOD ? 'Official Purchase Receipt & COD Bill' : 'Official Purchase Receipt · Online Settlement'}
             </p>
           </div>
 
           <div className="sm:text-right">
-            <span
-              className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 border ${
-                isPendingWhatsApp
-                  ? 'text-amber-900 bg-amber-50 border-amber-300'
-                  : 'text-emerald-800 bg-emerald-50 border-emerald-200'
-              }`}
-            >
-              {isPendingWhatsApp ? 'Pending WhatsApp Confirmation' : `Status: ${order.status}`}
+            <span className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 border ${statusBadgeClass}`}>
+              {statusLabel}
             </span>
             <p className="text-sm font-semibold text-[#1A1A1A] mt-2 tabular-nums">
               Order ID: {order.id}
@@ -112,8 +153,57 @@ Please confirm my order. Thank you!`;
           </div>
         </div>
 
-        {/* Action Banner for WhatsApp Confirmation */}
-        {isPendingWhatsApp ? (
+        {/* Status Banner */}
+        {isPaidOnline ? (
+          <div className="bg-emerald-50/70 p-6 border border-emerald-200 space-y-2">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-serif-luxury text-xl text-[#1A1A1A]">
+                  Payment Received — Thank You, {order.customerName}
+                </h2>
+                <p className="text-xs text-[#444] leading-relaxed mt-1">
+                  Your online payment of <strong className="text-[#1A1A1A]">{formatPKR(order.total)}</strong> via{' '}
+                  <strong>{order.paymentDetails?.providerLabel || order.paymentMethod}</strong>{' '}
+                  {order.paymentDetails?.maskedAccount ? `(${order.paymentDetails.maskedAccount})` : ''} has been authorized.
+                  {order.paymentDetails?.referenceId && (
+                    <> Transaction Reference: <span className="font-mono font-semibold text-[#1A1A1A]">{order.paymentDetails.referenceId}</span>.</>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : isPendingVerification ? (
+          <div className="bg-[#FAF7F2] p-6 border-2 border-[#1A1A1A] space-y-4">
+            <div className="flex items-start gap-3">
+              <CreditCard className="w-5 h-5 text-[#9C6F3B] shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-serif-luxury text-xl text-[#1A1A1A]">
+                  Online Transfer Submitted — Verification in Progress
+                </h2>
+                <p className="text-xs text-[#555] leading-relaxed mt-1">
+                  Thank you, <strong className="text-[#1A1A1A]">{order.customerName}</strong>. Your order{' '}
+                  <strong className="text-[#1A1A1A]">{order.id}</strong> is logged with{' '}
+                  <strong>{order.paymentDetails?.providerLabel || order.paymentMethod}</strong> (Ref:{' '}
+                  <span className="font-mono font-semibold text-[#1A1A1A]">{order.paymentDetails?.referenceId}</span>).
+                  Our accounts team is verifying your transfer prior to dispatch. You may also share your transfer screenshot on WhatsApp for expedited dispatch.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href={waOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 bg-[#1A1A1A] text-[#F9F8F4] text-xs font-semibold uppercase tracking-[0.16em] flex items-center gap-2 hover:bg-black transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-emerald-400" />
+                <span>Share Payment Proof on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        ) : isPendingWhatsApp ? (
           <div className="bg-[#FAF7F2] p-6 border-2 border-[#1A1A1A] space-y-4">
             <div className="flex items-start gap-3">
               <Clock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
@@ -190,8 +280,22 @@ Please confirm my order. Thank you!`;
             <div className="space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-[#8A8882]">Payment Mode:</span>
-                <span className="font-semibold text-[#1A1A1A]">{order.paymentMethod}</span>
+                <span className="font-semibold text-[#1A1A1A] text-right">{order.paymentMethod}</span>
               </div>
+              {order.paymentDetails?.referenceId && (
+                <div className="flex justify-between">
+                  <span className="text-[#8A8882]">Transaction Ref:</span>
+                  <span className="font-mono font-semibold text-[#1A1A1A]">
+                    {order.paymentDetails.referenceId}
+                  </span>
+                </div>
+              )}
+              {order.paymentDetails?.maskedAccount && (
+                <div className="flex justify-between">
+                  <span className="text-[#8A8882]">Account / Card:</span>
+                  <span className="font-mono text-[#1A1A1A]">{order.paymentDetails.maskedAccount}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-[#8A8882]">Delivery Timeframe:</span>
                 <span className="text-[#1A1A1A]">3–5 Business Days Nationwide</span>
@@ -213,7 +317,7 @@ Please confirm my order. Thank you!`;
                 </span>
               </div>
               <div className="flex justify-between text-sm font-semibold text-[#1A1A1A] pt-2 border-t border-[#E8E5DE]">
-                <span>Total Payable (COD):</span>
+                <span>{isPaidOnline ? 'Total Paid (Online):' : isCOD ? 'Total Payable (COD):' : 'Total Amount:'}</span>
                 <span className="tabular-nums text-base font-bold">{formatPKR(order.total)}</span>
               </div>
             </div>
@@ -271,7 +375,7 @@ Please confirm my order. Thank you!`;
               className="px-4 py-2.5 bg-[#2C2C2C] text-[#F9F8F4] text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-black w-full sm:w-auto"
             >
               <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Reopen WhatsApp Chat</span>
+              <span>{isCOD ? 'Reopen WhatsApp Chat' : 'WhatsApp Concierge'}</span>
             </a>
           </div>
 

@@ -220,29 +220,145 @@
 
     </div>
 
-    <!-- Payment Method: Cash on Delivery ONLY -->
-    <div style="margin-bottom: 2rem; padding: 1.25rem; background-color: var(--color-tag-bg); border: 2px solid var(--color-soft-black);">
-      <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
-        <input
-          type="radio"
-          name="payment_method"
-          value="Cash on Delivery (COD)"
-          checked
-          style="margin-top: 0.25rem; accent-color: var(--color-soft-black);"
-        >
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-            <strong style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-soft-black);">
-              Cash on Delivery (COD)
-            </strong>
-            <span style="background-color: var(--color-soft-black); color: #FFF; font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem;">
-              Standard
-            </span>
+    <!-- Payment Method: Direct Online Payment & Cash on Delivery (COD) -->
+    <div style="margin-bottom: 2rem;">
+      <h3 class="cod-heading" style="font-size: 1.5rem; margin-bottom: 0.35rem;">
+        Payment Method
+      </h3>
+      <div class="cod-divider" style="margin-bottom: 1.25rem;"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <!-- OPTION 1: DIRECT ONLINE PAYMENT -->
+        <div class="payment-option-card is-selected" data-payment-card="online">
+          <label style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 1.15rem; cursor: pointer; user-select: none;">
+            <input
+              type="radio"
+              name="payment_mode"
+              value="online"
+              checked
+              data-payment-mode-radio
+              style="margin-top: 0.25rem; accent-color: var(--color-soft-black);"
+            >
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <strong style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-soft-black);">
+                    Direct Online Payment
+                  </strong>
+                  <span style="background-color: #9C6F3B; color: #FFF; font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem;">
+                    Instant
+                  </span>
+                </div>
+                <span style="font-size: 0.6875rem; color: var(--color-warm-grey); text-transform: uppercase; letter-spacing: 0.08em;">
+                  Card · IBFT / Raast · Wallet
+                </span>
+              </div>
+              <p style="font-size: 0.75rem; color: #555; line-height: 1.5;">
+                Pay directly online via Debit/Credit Card (Visa, Mastercard), Bank Transfer, or JazzCash / Easypaisa.
+              </p>
+            </div>
+          </label>
+
+          <!-- Online Payment Channels -->
+          <div data-online-payment-panel style="padding: 0 1.15rem 1.15rem; border-top: 1px solid var(--color-border-ivory); padding-top: 1rem;">
+            <input type="hidden" name="online_channel" value="card" data-online-channel-input>
+
+            <div class="payment-channel-tabs">
+              <button type="button" class="payment-channel-tab is-active" data-channel-btn="card">
+                <strong style="display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-soft-black);">Debit / Credit Card</strong>
+                <span style="font-size: 0.65rem; color: var(--color-warm-grey);">Visa · Mastercard Gateway</span>
+              </button>
+              <button type="button" class="payment-channel-tab" data-channel-btn="bank_transfer">
+                <strong style="display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-soft-black);">Bank Transfer</strong>
+                <span style="font-size: 0.65rem; color: var(--color-warm-grey);">IBFT / Raast</span>
+              </button>
+              <button type="button" class="payment-channel-tab" data-channel-btn="mobile_wallet">
+                <strong style="display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-soft-black);">Mobile Wallet</strong>
+                <span style="font-size: 0.65rem; color: var(--color-warm-grey);">JazzCash · Easypaisa</span>
+              </button>
+            </div>
+
+            <!-- Panel A: Card / Shopify Direct Online Checkout -->
+            <div class="payment-details-panel" data-channel-panel="card">
+              <p style="font-size: 0.75rem; color: #444; line-height: 1.55;">
+                Proceed securely to encrypted <strong>Shopify Online Checkout</strong> to pay instantly with Visa, Mastercard, or any configured online payment gateway. Your billing &amp; delivery details will be attached to your order.
+              </p>
+            </div>
+
+            <!-- Panel B: Bank Transfer (IBFT / Raast) -->
+            <div class="payment-details-panel" data-channel-panel="bank_transfer" style="display: none;">
+              <div style="background-color: #FAF7F2; border: 1px solid var(--color-border-ivory); padding: 0.85rem; margin-bottom: 1rem; font-size: 0.75rem;">
+                <div style="font-weight: 700; color: #9C6F3B; text-transform: uppercase; font-size: 0.6875rem; letter-spacing: 0.08em; margin-bottom: 0.4rem;">
+                  Official Bank Account Details
+                </div>
+                <div><strong>Bank:</strong> {{ settings.bank_name | default: 'Meezan Bank Limited' }}</div>
+                <div><strong>Account Title:</strong> {{ settings.bank_account_title | default: 'SJ COLLECTIONS' }}</div>
+                <div><strong>IBAN:</strong> <span style="font-family: monospace;">{{ settings.bank_iban | default: 'PK42MEZN0002840109482711' }}</span></div>
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">SENDER BANK / ACCOUNT TITLE <span class="required">*</span></label>
+                  <input type="text" name="bank_sender" placeholder="e.g. HBL — Ali Ahmed" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">TRANSACTION REF / TID <span class="required">*</span></label>
+                  <input type="text" name="bank_tid" placeholder="e.g. FT263348910" class="form-control">
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel C: Mobile Wallet (JazzCash / Easypaisa) -->
+            <div class="payment-details-panel" data-channel-panel="mobile_wallet" style="display: none;">
+              <div style="background-color: #FAF7F2; border: 1px solid var(--color-border-ivory); padding: 0.85rem; margin-bottom: 1rem; font-size: 0.75rem;">
+                <div style="font-weight: 700; color: #9C6F3B; text-transform: uppercase; font-size: 0.6875rem; letter-spacing: 0.08em; margin-bottom: 0.35rem;">
+                  Merchant Mobile Wallet Account
+                </div>
+                <div><strong>JazzCash / Easypaisa Number:</strong> <span style="font-family: monospace; font-weight: 700;">{{ settings.wallet_number | default: '0333-3368420' }}</span> (SJ Collections)</div>
+              </div>
+              <div class="form-grid form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">WALLET PROVIDER <span class="required">*</span></label>
+                  <select name="wallet_provider" class="form-control">
+                    <option value="JazzCash">JazzCash</option>
+                    <option value="Easypaisa">Easypaisa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">YOUR WALLET NUMBER <span class="required">*</span></label>
+                  <input type="tel" name="wallet_phone" placeholder="03xxxxxxxxx" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">TRANSACTION ID (TID) <span class="required">*</span></label>
+                  <input type="text" name="wallet_tid" placeholder="e.g. 09841276345" class="form-control">
+                </div>
+              </div>
+            </div>
           </div>
-          <p style="font-size: 0.75rem; color: #555; line-height: 1.5;">
-            Pay with cash when your parcel is delivered to your doorstep. You will receive an immediate confirmation on WhatsApp from our concierge (+92 333 3368420).
-          </p>
         </div>
+
+        <!-- OPTION 2: CASH ON DELIVERY (COD) -->
+        <label class="payment-option-card" data-payment-card="cod" style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 1.15rem; cursor: pointer; user-select: none;">
+          <input
+            type="radio"
+            name="payment_mode"
+            value="cod"
+            data-payment-mode-radio
+            style="margin-top: 0.25rem; accent-color: var(--color-soft-black);"
+          >
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+              <strong style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-soft-black);">
+                Cash on Delivery (COD)
+              </strong>
+              <span style="background-color: var(--color-soft-black); color: #FFF; font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem;">
+                Standard
+              </span>
+            </div>
+            <p style="font-size: 0.75rem; color: #555; line-height: 1.5;">
+              Pay with cash when your parcel is delivered to your doorstep across Pakistan.
+            </p>
+          </div>
+        </label>
       </div>
     </div>
 
@@ -252,7 +368,7 @@
       style="display: none; padding: 0.9rem 1.25rem; background-color: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 0.75rem; margin-bottom: 1.5rem;"
     ></div>
 
-    <!-- Final WhatsApp Submission Button -->
+    <!-- Final Submission Button -->
     <div style="text-align: center;">
       <button
         type="submit"
@@ -260,14 +376,11 @@
         class="btn btn-primary"
         style="width: 100%; padding: 1.2rem; font-size: 0.875rem; background-color: var(--color-soft-black); display: flex; align-items: center; justify-content: center; gap: 0.6rem;"
       >
-        <span style="color: #25D366; display: flex; align-items: center;">
-          {% render 'icon-whatsapp' %}
-        </span>
-        <span>CONFIRM ORDER VIA WHATSAPP (COD)</span>
+        <span data-submit-label>PROCEED TO ONLINE PAYMENT</span>
       </button>
 
-      <p style="font-size: 0.6875rem; color: var(--color-warm-grey); margin-top: 0.75rem; line-height: 1.5; max-width: 550px; margin-left: auto; margin-right: auto;">
-        Clicking will prepare your Cash on Delivery parcel and open the official SJ Collections WhatsApp concierge (+92 333 3368420). Please press <strong>Send</strong> in WhatsApp to finalize your dispatch.
+      <p data-submit-helper style="font-size: 0.6875rem; color: var(--color-warm-grey); margin-top: 0.75rem; line-height: 1.5; max-width: 550px; margin-left: auto; margin-right: auto;">
+        You will be directed to encrypted Shopify Checkout to settle your order online via Visa, Mastercard, or online gateway.
       </p>
     </div>
 
@@ -276,7 +389,8 @@
 
 {% schema %}
 {
-  "name": "Cash on Delivery Form",
+  "name": "Checkout Payment & Form",
   "settings": []
 }
 {% endschema %}
+

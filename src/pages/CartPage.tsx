@@ -328,14 +328,14 @@ export const CartPage: React.FC<CartPageProps> = ({
             </div>
           </div>
 
-          {/* COD Notice */}
+          {/* Payment Options Assurance */}
           <div className="bg-[#F9F8F4] p-3 rounded-xs border border-[#E8E5DE] space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1A1A1A]">
               <ShieldCheck className="w-4 h-4 text-emerald-700" />
-              <span>Cash on Delivery (COD)</span>
+              <span>Online Payment &amp; Cash on Delivery</span>
             </div>
             <p className="text-[11px] text-[#8A8882] leading-relaxed">
-              No online payment or credit card required. Pay cash directly to the courier representative when the parcel arrives at your address.
+              Pay securely online via Card, Bank Transfer (IBFT), or JazzCash / Easypaisa, or choose Cash on Delivery (COD) nationwide.
             </p>
           </div>
 
